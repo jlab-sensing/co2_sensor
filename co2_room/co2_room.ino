@@ -3,7 +3,7 @@
 #include <ArduinoJson.h>
 #include <WiFiUdp.h>
 #include <NTPClient.h>
-
+#include <LiquidCrystal_I2C.h>
 
 const char* ssid1 = "HARE_Lab";
 const char* password1 = "";
@@ -56,6 +56,8 @@ void connectToWiFi() {
 #define SWITCH_PIN 23 // it marks the begining of measumentsA
 
 #define Fan 13 //fan pin on board
+//screen 
+LiquidCrystal_I2C lcd(0x27, 16, 2);  // set the LCD address for the 16 chars and 2 line display
 
 #define PHOTORESP_PIN 33
 const float R_fixed = 100000.0;
@@ -94,6 +96,10 @@ void setup() {
 
   //config. pin for fan functionality
   pinMode(Fan, OUTPUT);
+  //screen
+  lcd.init();
+  lcd.clear();
+  lcd.backlight();
 }
 
 
@@ -118,6 +124,8 @@ void loop() {
 
   //for fan function
   fanStatus(valCO2);
+  //for screen function
+  updateScreen(valCO2);
 }
 
 void fanStatus(unsigned long CO2){
@@ -127,6 +135,19 @@ void fanStatus(unsigned long CO2){
   else{
     digitalWrite(Fan, HIGH);
   }
+
+}
+
+void updateScreen(unsigned long CO2){
+  //setting the CO2 value to a string
+  char buffer[20];
+  snprintf(buffer, sizeof(buffer), "%lu",CO2);
+  //print values to to screen
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("CO2 value:");
+  lcd.setCursor(0,1);
+  lcd.print(buffer);
 
 }
 
